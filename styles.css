@@ -131,7 +131,11 @@ button {
 }
 
 .logo-dot {
-  color: #8eaa50;
+  color: #62665b;
+}
+
+.site-footer .logo-dot {
+  color: var(--lime);
 }
 
 .nav {
@@ -147,9 +151,12 @@ button {
   transition: color 180ms ease;
 }
 
-.nav a:hover,
+.nav a:hover {
+  color: #62665b;
+}
+
 .footer-top-link:hover {
-  color: #849e4c;
+  color: var(--lime);
 }
 
 .nav .nav-cta {
@@ -404,7 +411,7 @@ button {
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  color: #777a70;
+  color: #62665b;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: .13em;
