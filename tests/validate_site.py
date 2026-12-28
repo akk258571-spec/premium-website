@@ -190,6 +190,13 @@ def main() -> None:
         if breakpoint not in css:
             fail(f"responsive breakpoint is missing: {breakpoint}")
 
+    viewport = re.search(r'<meta\\s+name="viewport"\\s+content="([^"]+)"', html)
+    if not viewport or "viewport-fit=cover" not in viewport.group(1):
+        fail("viewport must enable safe-area insets on edge-to-edge mobile screens")
+    for inset in ("safe-area-inset-left", "safe-area-inset-right"):
+        if f"env({inset})" not in css:
+            fail(f"container layout must respect {inset}")
+
     enhancement_gate = "if (menuButton && navigation) {\n  root.classList.add(\"js\");\n}"
     if not js.rstrip().endswith(enhancement_gate):
         fail("JavaScript enhancement must be enabled only after initialization")
