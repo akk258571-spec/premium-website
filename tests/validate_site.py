@@ -181,21 +181,25 @@ def main() -> None:
         if required not in js:
             fail(f"expected JavaScript behavior is missing: {required}")
 
-    enhancement_gate = 'if (menuButton && navigation) {\\n  root.classList.add("js");\\n}'
+    enhancement_gate = "if (menuButton && navigation) {\n  root.classList.add(\"js\");\n}"
     if not js.rstrip().endswith(enhancement_gate):
         fail("JavaScript enhancement must be enabled only after initialization")
-    base_nav = re.search(r"(?<![\\w.-])\\.nav\\s*\\{([^}]*)\\}", css)
-    if not base_nav or not re.search(r"display:\\s*flex", base_nav.group(1)):
+    base_nav = css.split(".nav {", 1)[1].split("}", 1)[0] if ".nav {" in css else ""
+    if "display: flex;" not in base_nav:
         fail("navigation must remain visible without JavaScript")
 
     workflow_path = ROOT / ".github" / "workflows" / "quality.yml"
     if not workflow_path.is_file():
         fail("GitHub Actions quality workflow is missing")
     workflow = workflow_path.read_text(encoding="utf-8")
-    action_refs = re.findall(r"^\\s*uses:\\s*[^@\\s]+@([^\\s#]+)", workflow, re.MULTILINE)
-    if not action_refs or any(not re.fullmatch(r"[0-9a-f]{40}", ref) for ref in action_refs):
+    action_refs = [
+        line.strip().split("@", 1)[1].split("#", 1)[0].strip()
+        for line in workflow.splitlines()
+        if line.strip().startswith("uses:") and "@" in line
+    ]
+    if not action_refs or any(len(ref) != 40 or any(char not in "0123456789abcdef" for char in ref) for ref in action_refs):
         fail("third-party GitHub Actions must be pinned to full commit SHAs")
-    if not re.search(r"permissions:\\s*\\n\\s+contents:\\s+read", workflow):
+    if "permissions:\n  contents: read" not in workflow:
         fail("workflow must use read-only repository permissions")
 
     print("PASS: structure, metadata, landmarks, links, assets, disclosures, CSS, JS and workflow checks")
