@@ -205,6 +205,9 @@ def main() -> None:
     site_footer = re.search(r"\.site-footer\s*\{([^}]*)\}", css, re.DOTALL)
     if not site_footer or "safe-area-inset-bottom" not in site_footer.group(1):
         fail("footer must respect the bottom safe area")
+    scroll_padding = re.search(r"scroll-padding-top:\s*([^;]+)", css)
+    if not scroll_padding or "safe-area-inset-top" not in scroll_padding.group(1):
+        fail("anchor scroll offset must include the top safe area")
 
     enhancement_gate = "if (menuButton && navigation) {\n  root.classList.add(\"js\");\n}"
     if not js.rstrip().endswith(enhancement_gate):
