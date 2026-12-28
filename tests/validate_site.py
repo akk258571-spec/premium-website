@@ -185,6 +185,12 @@ def main() -> None:
 
     if "focusin" not in js:
         fail("mobile navigation must close when keyboard focus leaves it")
+    if "target.focus({ preventScroll: true })" not in js:
+        fail("mobile navigation must move focus to the selected section")
+    for target_id in ("main", "services", "work", "process", "contact"):
+        target_tag = re.search(rf'<(?:main|section)\\b[^>]*\\bid="{target_id}"[^>]*>', html_path.read_text(encoding="utf-8"))
+        if not target_tag or 'tabindex="-1"' not in target_tag.group(0):
+            fail(f"skip and navigation target must be programmatically focusable: {target_id}")
     html = html_path.read_text(encoding="utf-8")
     if 'aria-controls="primary-nav"' not in html:
         fail("mobile menu button must identify the navigation it controls")
