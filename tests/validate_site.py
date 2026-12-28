@@ -201,6 +201,9 @@ def main() -> None:
     mobile_nav = re.search(r"\.js \.nav\s*\{([^}]*)\}", css, re.DOTALL)
     if not mobile_nav or "safe-area-inset-left" not in mobile_nav.group(1) or "safe-area-inset-right" not in mobile_nav.group(1):
         fail("mobile navigation must stay inside horizontal safe areas")
+    expected_nav_padding = "padding: 10px max(var(--page-gutter), env(safe-area-inset-right, 0px)) 22px max(var(--page-gutter), env(safe-area-inset-left, 0px));"
+    if not mobile_nav or expected_nav_padding not in mobile_nav.group(1):
+        fail("mobile navigation must map left and right safe-area insets to the correct sides")
     site_header = re.search(r"\.site-header\s*\{([^}]*)\}", css, re.DOTALL)
     if not site_header or "safe-area-inset-top" not in site_header.group(1):
         fail("sticky header must respect the top safe area")
