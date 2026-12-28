@@ -20,7 +20,7 @@ class SiteParser(HTMLParser):
         self.title_text = ""
         self.landmarks: set[str] = set()
         self.concept_labels = 0
-        self.contact_disclaimer = False
+        self.text_parts: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
@@ -61,8 +61,7 @@ class SiteParser(HTMLParser):
             self.title_text += data
         if "Концепт" in data:
             self.concept_labels += 1
-        if "демонстрационный hello@example.com" in data:
-            self.contact_disclaimer = True
+        self.text_parts.append(data)
 
 
 def fail(message: str) -> None:
@@ -105,7 +104,8 @@ def main() -> None:
 
     if "Концепт" not in html_path.read_text(encoding="utf-8"):
         fail("portfolio concepts must be clearly labeled")
-    if not parser.contact_disclaimer:
+    visible_text = " ".join(parser.text_parts)
+    if "Перед публикацией" not in visible_text or "hello@example.com" not in visible_text:
         fail("the demonstration contact address must be disclosed")
 
     css = (ROOT / "styles.css").read_text(encoding="utf-8")
