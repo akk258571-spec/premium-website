@@ -29,8 +29,17 @@ if (menuButton && navigation) {
     navigation.classList.add("is-open");
   });
 
-  navigation.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => closeMenu());
+  navigation.querySelectorAll("a[href^='#']").forEach((link) => {
+    link.addEventListener("click", () => {
+      const targetId = link.getAttribute("href")?.slice(1);
+      const target = targetId ? document.getElementById(targetId) : null;
+
+      closeMenu();
+
+      if (target instanceof HTMLElement) {
+        target.focus({ preventScroll: true });
+      }
+    });
   });
 
   document.addEventListener("keydown", (event) => {
