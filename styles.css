@@ -74,8 +74,8 @@ button {
 .skip-link {
   position: fixed;
   z-index: 100;
-  top: 12px;
-  left: 12px;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  left: max(12px, env(safe-area-inset-left, 0px));
   padding: 12px 16px;
   transform: translateY(-160%);
   border-radius: 6px;
@@ -94,6 +94,7 @@ button {
   position: sticky;
   z-index: 20;
   top: 0;
+  padding-top: env(safe-area-inset-top, 0px);
   border-bottom: 1px solid rgb(25 26 23 / 7%);
   background: rgb(243 242 237 / 91%);
   backdrop-filter: blur(18px);
@@ -775,6 +776,7 @@ button {
 }
 
 .site-footer {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   border-top: 1px solid #34372f;
   background: var(--ink);
   color: #fff;
@@ -881,14 +883,14 @@ button {
 
   .js .nav {
     position: absolute;
-    top: calc(var(--header-height) - 1px);
+    top: calc(var(--header-height) + env(safe-area-inset-top, 0px) - 1px);
     right: 0;
     left: 0;
     display: none;
     align-items: stretch;
     flex-direction: column;
     gap: 0;
-    padding: 10px var(--page-gutter) 22px;
+    padding: 10px max(var(--page-gutter), env(safe-area-inset-left, 0px)) 22px max(var(--page-gutter), env(safe-area-inset-right, 0px));
     border-bottom: 1px solid var(--line);
     background: var(--bg);
   }
