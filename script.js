@@ -48,6 +48,15 @@ if (menuButton && navigation) {
     }
   });
 
+  document.addEventListener("focusin", (event) => {
+    const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+    const focusInsideMenu = navigation.contains(event.target) || menuButton.contains(event.target);
+
+    if (isOpen && !focusInsideMenu) {
+      closeMenu();
+    }
+  });
+
   desktopQuery.addEventListener("change", (event) => {
     if (event.matches) {
       closeMenu();
