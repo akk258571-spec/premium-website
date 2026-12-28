@@ -196,13 +196,13 @@ def main() -> None:
     for inset in ("safe-area-inset-top", "safe-area-inset-right", "safe-area-inset-bottom", "safe-area-inset-left"):
         if f"env({inset}," not in css and f"env({inset})" not in css:
             fail(f"layout must respect {inset}")
-    mobile_nav = re.search(r"\\.js \\.nav\\s*\\{([^}]*)\\}", css, re.DOTALL)
+    mobile_nav = re.search(r"\.js \.nav\s*\{([^}]*)\}", css, re.DOTALL)
     if not mobile_nav or "safe-area-inset-left" not in mobile_nav.group(1) or "safe-area-inset-right" not in mobile_nav.group(1):
         fail("mobile navigation must stay inside horizontal safe areas")
-    site_header = re.search(r"\\.site-header\\s*\\{([^}]*)\\}", css, re.DOTALL)
+    site_header = re.search(r"\.site-header\s*\{([^}]*)\}", css, re.DOTALL)
     if not site_header or "safe-area-inset-top" not in site_header.group(1):
         fail("sticky header must respect the top safe area")
-    site_footer = re.search(r"\\.site-footer\\s*\\{([^}]*)\\}", css, re.DOTALL)
+    site_footer = re.search(r"\.site-footer\s*\{([^}]*)\}", css, re.DOTALL)
     if not site_footer or "safe-area-inset-bottom" not in site_footer.group(1):
         fail("footer must respect the bottom safe area")
 
