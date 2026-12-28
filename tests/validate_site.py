@@ -181,6 +181,15 @@ def main() -> None:
         if required not in js:
             fail(f"expected JavaScript behavior is missing: {required}")
 
+    if "focusin" not in js:
+        fail("mobile navigation must close when keyboard focus leaves it")
+    html = html_path.read_text(encoding="utf-8")
+    if 'aria-controls="primary-nav"' not in html:
+        fail("mobile menu button must identify the navigation it controls")
+    for breakpoint in ("max-width: 900px", "max-width: 760px", "max-width: 420px"):
+        if breakpoint not in css:
+            fail(f"responsive breakpoint is missing: {breakpoint}")
+
     enhancement_gate = "if (menuButton && navigation) {\n  root.classList.add(\"js\");\n}"
     if not js.rstrip().endswith(enhancement_gate):
         fail("JavaScript enhancement must be enabled only after initialization")
