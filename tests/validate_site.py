@@ -128,6 +128,8 @@ def main() -> None:
 
     if "Концепт" not in html_path.read_text(encoding="utf-8"):
         fail("portfolio concepts must be clearly labeled")
+    if "®" in html_path.read_text(encoding="utf-8"):
+        fail("do not imply registered trademark status without owner confirmation")
     visible_text = " ".join(parser.text_parts)
     if "Перед публикацией" not in visible_text or "hello@example.com" not in visible_text:
         fail("the demonstration contact address must be disclosed")
