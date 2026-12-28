@@ -1,8 +1,6 @@
 "use strict";
 
 const root = document.documentElement;
-root.classList.add("js");
-
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector("#primary-nav");
 const desktopQuery = window.matchMedia("(min-width: 761px)");
@@ -88,4 +86,8 @@ if (reduceMotionQuery.matches || !("IntersectionObserver" in window)) {
       revealItems.forEach((item) => item.classList.add("is-visible"));
     }
   });
+}
+
+if (menuButton && navigation) {
+  root.classList.add("js");
 }
