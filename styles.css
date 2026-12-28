@@ -890,7 +890,7 @@ button {
     align-items: stretch;
     flex-direction: column;
     gap: 0;
-    padding: 10px max(var(--page-gutter), env(safe-area-inset-left, 0px)) 22px max(var(--page-gutter), env(safe-area-inset-right, 0px));
+    padding: 10px max(var(--page-gutter), env(safe-area-inset-right, 0px)) 22px max(var(--page-gutter), env(safe-area-inset-left, 0px));
     border-bottom: 1px solid var(--line);
     background: var(--bg);
   }
