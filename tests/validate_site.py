@@ -194,7 +194,7 @@ def main() -> None:
     if not viewport or "viewport-fit=cover" not in viewport.group(1):
         fail("viewport must enable safe-area insets on edge-to-edge mobile screens")
     for inset in ("safe-area-inset-left", "safe-area-inset-right"):
-        if f"env({inset})" not in css:
+        if f"env({inset}," not in css and f"env({inset})" not in css:
             fail(f"container layout must respect {inset}")
 
     enhancement_gate = "if (menuButton && navigation) {\n  root.classList.add(\"js\");\n}"
