@@ -141,13 +141,14 @@ def main() -> None:
         fail("reveal animation is not gated behind JavaScript initialization")
 
     variables = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})", css))
-    for name in ("bg", "surface", "muted"):
+    for name in ("bg", "surface", "muted", "lime", "ink"):
         if name not in variables:
             fail(f"missing CSS design token: --{name}")
 
     require_contrast("muted text on page background", variables["muted"], variables["bg"], 4.5)
     require_contrast("muted text on surface", variables["muted"], variables["surface"], 4.5)
     require_contrast("muted text on project surface", variables["muted"], "#f0f0ea", 4.5)
+    require_contrast("footer link hover", variables["lime"], variables["ink"], 4.5)
 
     heading_match = re.search(
         r"\.hero h1 em,\s*\.intro h2 em,\s*\.contact h2 em\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})",
@@ -166,6 +167,8 @@ def main() -> None:
         (r"\.process-card p\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})", variables["surface"], 4.5, "process description"),
         (r"\.visual-index\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})", "#cbd4b8", 4.5, "project artwork label"),
         (r"\.art-label\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})", "#e7e8df", 4.5, "hero artwork label"),
+        (r"\.logo-dot\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})", variables["bg"], 4.5, "header logo accent"),
+        (r"\.nav a:hover\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})", variables["bg"], 4.5, "navigation hover text"),
     ]
     for pattern, background, minimum, label in contrast_rules:
         match = re.search(pattern, css, re.DOTALL)
