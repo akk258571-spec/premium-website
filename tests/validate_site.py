@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 import sys
 
 
@@ -69,6 +70,29 @@ def fail(message: str) -> None:
     sys.exit(1)
 
 
+def relative_luminance(color: str) -> float:
+    channels = [int(color[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+    linear = [
+        channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+        for channel in channels
+    ]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast_ratio(foreground: str, background: str) -> float:
+    lighter, darker = sorted(
+        (relative_luminance(foreground), relative_luminance(background)),
+        reverse=True,
+    )
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def require_contrast(label: str, foreground: str, background: str, minimum: float) -> None:
+    ratio = contrast_ratio(foreground, background)
+    if ratio < minimum:
+        fail(f"{label} contrast is {ratio:.2f}:1; expected at least {minimum:.1f}:1")
+
+
 def main() -> None:
     html_path = ROOT / "index.html"
     if not html_path.is_file():
@@ -115,6 +139,39 @@ def main() -> None:
         fail("reduced-motion support is missing")
     if ".js .reveal" not in css:
         fail("reveal animation is not gated behind JavaScript initialization")
+
+    variables = dict(re.findall(r"--([\\w-]+):\\s*(#[0-9a-fA-F]{6})", css))
+    for name in ("bg", "surface", "muted"):
+        if name not in variables:
+            fail(f"missing CSS design token: --{name}")
+
+    require_contrast("muted text on page background", variables["muted"], variables["bg"], 4.5)
+    require_contrast("muted text on surface", variables["muted"], variables["surface"], 4.5)
+    require_contrast("muted text on project surface", variables["muted"], "#f0f0ea", 4.5)
+
+    heading_match = re.search(
+        r"\\.hero h1 em,\\s*\\.intro h2 em,\\s*\\.contact h2 em\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})",
+        css,
+        re.DOTALL,
+    )
+    if not heading_match:
+        fail("muted display-heading color is missing")
+    require_contrast("large muted headings", heading_match.group(1), variables["bg"], 3.0)
+    require_contrast("large muted headings on surface", heading_match.group(1), variables["surface"], 3.0)
+
+    contrast_rules = [
+        (r"\\.intro-content > p\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", "#e9e9e2", 4.5, "intro paragraph"),
+        (r"\\.service-number\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", variables["bg"], 4.5, "service index"),
+        (r"\\.process-card > span\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", variables["surface"], 4.5, "process index"),
+        (r"\\.process-card p\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", variables["surface"], 4.5, "process description"),
+        (r"\\.visual-index\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", "#cbd4b8", 4.5, "project artwork label"),
+        (r"\\.art-label\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", "#e7e8df", 4.5, "hero artwork label"),
+    ]
+    for pattern, background, minimum, label in contrast_rules:
+        match = re.search(pattern, css, re.DOTALL)
+        if not match:
+            fail(f"missing color rule for {label}")
+        require_contrast(label, match.group(1), background, minimum)
 
     js = (ROOT / "script.js").read_text(encoding="utf-8")
     for required in ("aria-expanded", "Escape", "IntersectionObserver", "prefers-reduced-motion"):
