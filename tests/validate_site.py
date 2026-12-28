@@ -140,7 +140,7 @@ def main() -> None:
     if ".js .reveal" not in css:
         fail("reveal animation is not gated behind JavaScript initialization")
 
-    variables = dict(re.findall(r"--([\\w-]+):\\s*(#[0-9a-fA-F]{6})", css))
+    variables = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})", css))
     for name in ("bg", "surface", "muted"):
         if name not in variables:
             fail(f"missing CSS design token: --{name}")
@@ -150,7 +150,7 @@ def main() -> None:
     require_contrast("muted text on project surface", variables["muted"], "#f0f0ea", 4.5)
 
     heading_match = re.search(
-        r"\\.hero h1 em,\\s*\\.intro h2 em,\\s*\\.contact h2 em\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})",
+        r"\.hero h1 em,\s*\.intro h2 em,\s*\.contact h2 em\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})",
         css,
         re.DOTALL,
     )
@@ -160,12 +160,12 @@ def main() -> None:
     require_contrast("large muted headings on surface", heading_match.group(1), variables["surface"], 3.0)
 
     contrast_rules = [
-        (r"\\.intro-content > p\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", "#e9e9e2", 4.5, "intro paragraph"),
-        (r"\\.service-number\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", variables["bg"], 4.5, "service index"),
-        (r"\\.process-card > span\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", variables["surface"], 4.5, "process index"),
-        (r"\\.process-card p\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", variables["surface"], 4.5, "process description"),
-        (r"\\.visual-index\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", "#cbd4b8", 4.5, "project artwork label"),
-        (r"\\.art-label\\s*\\{[^}]*?color:\\s*(#[0-9a-fA-F]{6})", "#e7e8df", 4.5, "hero artwork label"),
+        (r"\.intro-content > p\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})", "#e9e9e2", 4.5, "intro paragraph"),
+        (r"\.service-number\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})", variables["bg"], 4.5, "service index"),
+        (r"\.process-card > span\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})", variables["surface"], 4.5, "process index"),
+        (r"\.process-card p\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})", variables["surface"], 4.5, "process description"),
+        (r"\.visual-index\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})", "#cbd4b8", 4.5, "project artwork label"),
+        (r"\.art-label\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})", "#e7e8df", 4.5, "hero artwork label"),
     ]
     for pattern, background, minimum, label in contrast_rules:
         match = re.search(pattern, css, re.DOTALL)
