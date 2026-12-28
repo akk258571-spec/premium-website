@@ -1,0 +1,128 @@
+from __future__ import annotations
+
+from html.parser import HTMLParser
+from pathlib import Path
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class SiteParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.ids: list[str] = []
+        self.fragments: list[str] = []
+        self.assets: list[str] = []
+        self.meta_description = False
+        self.title_seen = False
+        self.title_depth = 0
+        self.title_text = ""
+        self.landmarks: set[str] = set()
+        self.concept_labels = 0
+        self.contact_disclaimer = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = dict(attrs)
+
+        if values.get("id"):
+            self.ids.append(values["id"])
+
+        href = values.get("href", "")
+        if href.startswith("#") and len(href) > 1:
+            self.fragments.append(href[1:])
+
+        if tag == "link" and values.get("rel") == "stylesheet":
+            self.assets.append(values.get("href", ""))
+        if tag == "script" and values.get("src"):
+            self.assets.append(values["src"])
+        if tag == "link" and values.get("rel") == "icon":
+            self.assets.append(values.get("href", ""))
+
+        if tag == "meta" and values.get("name") == "description" and values.get("content", "").strip():
+            self.meta_description = True
+
+        if tag in {"header", "nav", "main", "footer"}:
+            self.landmarks.add(tag)
+
+        if tag == "title":
+            self.title_seen = True
+            self.title_depth += 1
+
+        if tag == "span" and "Концепт" in values.get("aria-label", ""):
+            self.concept_labels += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title" and self.title_depth:
+            self.title_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self.title_depth:
+            self.title_text += data
+        if "Концепт" in data:
+            self.concept_labels += 1
+        if "демонстрационный hello@example.com" in data:
+            self.contact_disclaimer = True
+
+
+def fail(message: str) -> None:
+    print(f"FAIL: {message}")
+    sys.exit(1)
+
+
+def main() -> None:
+    html_path = ROOT / "index.html"
+    if not html_path.is_file():
+        fail("index.html is missing")
+
+    parser = SiteParser()
+    parser.feed(html_path.read_text(encoding="utf-8"))
+
+    if not parser.title_seen or not parser.title_text.strip():
+        fail("document title is missing")
+    if not parser.meta_description:
+        fail("meta description is missing")
+
+    required_landmarks = {"header", "nav", "main", "footer"}
+    missing_landmarks = required_landmarks - parser.landmarks
+    if missing_landmarks:
+        fail(f"missing semantic landmarks: {', '.join(sorted(missing_landmarks))}")
+
+    duplicates = sorted({item for item in parser.ids if parser.ids.count(item) > 1})
+    if duplicates:
+        fail(f"duplicate IDs: {', '.join(duplicates)}")
+
+    known_ids = set(parser.ids)
+    broken_fragments = sorted(set(parser.fragments) - known_ids)
+    if broken_fragments:
+        fail(f"broken internal links: {', '.join(broken_fragments)}")
+
+    for asset in parser.assets:
+        if not asset or asset.startswith(("http://", "https://", "data:")):
+            continue
+        if not (ROOT / asset).is_file():
+            fail(f"local asset is missing: {asset}")
+
+    if "Концепт" not in html_path.read_text(encoding="utf-8"):
+        fail("portfolio concepts must be clearly labeled")
+    if not parser.contact_disclaimer:
+        fail("the demonstration contact address must be disclosed")
+
+    css = (ROOT / "styles.css").read_text(encoding="utf-8")
+    if css.count("{") != css.count("}"):
+        fail("CSS braces are unbalanced")
+    if "@media (prefers-reduced-motion: reduce)" not in css:
+        fail("reduced-motion support is missing")
+    if ".js .reveal" not in css:
+        fail("reveal animation is not gated behind JavaScript initialization")
+
+    js = (ROOT / "script.js").read_text(encoding="utf-8")
+    for required in ("aria-expanded", "Escape", "IntersectionObserver", "prefers-reduced-motion"):
+        if required not in js:
+            fail(f"expected JavaScript behavior is missing: {required}")
+
+    print("PASS: structure, metadata, landmarks, links, assets, disclosures, CSS and JS checks")
+
+
+if __name__ == "__main__":
+    main()
