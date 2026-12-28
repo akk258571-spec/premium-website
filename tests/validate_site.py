@@ -193,9 +193,18 @@ def main() -> None:
     viewport = re.search(r'<meta\s+name="viewport"\s+content="([^"]+)"', html)
     if not viewport or "viewport-fit=cover" not in viewport.group(1):
         fail("viewport must enable safe-area insets on edge-to-edge mobile screens")
-    for inset in ("safe-area-inset-left", "safe-area-inset-right"):
+    for inset in ("safe-area-inset-top", "safe-area-inset-right", "safe-area-inset-bottom", "safe-area-inset-left"):
         if f"env({inset}," not in css and f"env({inset})" not in css:
-            fail(f"container layout must respect {inset}")
+            fail(f"layout must respect {inset}")
+    mobile_nav = re.search(r"\\.js \\.nav\\s*\\{([^}]*)\\}", css, re.DOTALL)
+    if not mobile_nav or "safe-area-inset-left" not in mobile_nav.group(1) or "safe-area-inset-right" not in mobile_nav.group(1):
+        fail("mobile navigation must stay inside horizontal safe areas")
+    site_header = re.search(r"\\.site-header\\s*\\{([^}]*)\\}", css, re.DOTALL)
+    if not site_header or "safe-area-inset-top" not in site_header.group(1):
+        fail("sticky header must respect the top safe area")
+    site_footer = re.search(r"\\.site-footer\\s*\\{([^}]*)\\}", css, re.DOTALL)
+    if not site_footer or "safe-area-inset-bottom" not in site_footer.group(1):
+        fail("footer must respect the bottom safe area")
 
     enhancement_gate = "if (menuButton && navigation) {\n  root.classList.add(\"js\");\n}"
     if not js.rstrip().endswith(enhancement_gate):
