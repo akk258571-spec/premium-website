@@ -190,7 +190,7 @@ def main() -> None:
         if breakpoint not in css:
             fail(f"responsive breakpoint is missing: {breakpoint}")
 
-    viewport = re.search(r'<meta\\s+name="viewport"\\s+content="([^"]+)"', html)
+    viewport = re.search(r'<meta\s+name="viewport"\s+content="([^"]+)"', html)
     if not viewport or "viewport-fit=cover" not in viewport.group(1):
         fail("viewport must enable safe-area insets on edge-to-edge mobile screens")
     for inset in ("safe-area-inset-left", "safe-area-inset-right"):
