@@ -129,7 +129,7 @@ def main() -> None:
     for required in ("aria-expanded", "Escape", "IntersectionObserver", "prefers-reduced-motion", "WebGLRenderer", "ResizeObserver", "visibilitychange", "setPixelRatio", "setAnimationLoop"):
         if required not in js:
             fail(f"required JavaScript behavior missing: {required}")
-    if "hero-fallback" not in js or "webgl-ready" not in js:
+    if "hero-fallback" not in html or "webgl-ready" not in js or "webgl-failed" not in js:
         fail("WebGL fallback must be explicit")
     if "target.focus({ preventScroll: true })" not in js:
         fail("navigation must move focus to selected section")
