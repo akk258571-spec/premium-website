@@ -60,7 +60,7 @@ export function ContactForm() {
         </div>
         <div className="form-field">
           <label htmlFor="contact-channel">Как связаться</label>
-          <input id="contact-channel" name="contact" autoComplete="email" minLength={4} maxLength={120} required placeholder="Telegram, email или телефон" />
+          <input id="contact-channel" name="contact" autoComplete="off" minLength={4} maxLength={120} required placeholder="Telegram, email или телефон" />
         </div>
       </div>
 
