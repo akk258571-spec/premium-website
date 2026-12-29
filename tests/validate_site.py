@@ -119,7 +119,7 @@ def main() -> None:
     for breakpoint in ("max-width: 980px", "max-width: 720px", "max-width: 420px"):
         if breakpoint not in css:
             fail(f"responsive breakpoint missing: {breakpoint}")
-    for required in ("@media (prefers-reduced-motion: reduce)", ".js .reveal", ":focus-visible", "safe-area-inset-top", "safe-area-inset-bottom"):
+    for required in ("@media (prefers-reduced-motion: reduce)", ".js.motion-ready .reveal", ":focus-visible", "safe-area-inset-top", "safe-area-inset-bottom"):
         if required not in css:
             fail(f"required CSS behavior missing: {required}")
     if "transform-style: preserve-3d" not in css:
