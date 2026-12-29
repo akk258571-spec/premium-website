@@ -93,6 +93,7 @@ def main() -> None:
     if "®" in html:
         fail("do not imply registered trademark status without owner confirmation")
     if 'aria-controls="primary-nav"' not in html or 'aria-expanded="false"' not in html:
+        fail("mobile menu must have a text-based accessible label")
         fail("mobile navigation must expose its controlled element and initial state")
     for target_id in ("main", "services", "work", "process", "contact"):
         match = re.search(rf'<(?:main|section)\b[^>]*\bid="{target_id}"[^>]*>', html)
