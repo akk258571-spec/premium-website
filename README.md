@@ -9,7 +9,7 @@ Premium studio website for web development, Telegram bots and Python solutions.
 - GSAP + Lenis
 - Supabase SSR + PostgreSQL RLS
 - Zod validation
-- GitHub Actions CI; Vercel-ready deployment
+- GitHub Actions CI; Netlify-ready deployment
 
 ## Local development
 

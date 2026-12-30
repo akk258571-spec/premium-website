@@ -1,40 +1,84 @@
 # Deployment
 
-## Current release status
+## Release status
 
-The application is Vercel-compatible and the production build is verified by GitHub Actions. No Vercel project or Supabase project has been created yet. The contact form returns a controlled `503` response until its Supabase environment variables are configured.
+The application is a Next.js 16 App Router project. GitHub Actions verifies tests, ESLint, TypeScript and the production build. No hosting project or Supabase database has been provisioned yet.
+
+## Recommended host: Netlify
+
+Netlify is the default deployment target for this project because its Free plan permits commercial use, subject to its monthly usage allowance. The current Free allowance is 300 credits per month; when it is exhausted, projects can pause until the next billing cycle. Check the current plan terms before launch.
+
+Netlify's maintained Next.js adapter supports the App Router, SSR, React Server Components, Route Handlers and image optimization. Standard Next.js detection is automatic; do not add a custom adapter or pin its version unless a real compatibility issue requires it.
+
+Official references:
+- https://www.netlify.com/pricing/
+- https://www.netlify.com/platform/
+- https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/
+- https://docs.netlify.com/deploy/deploy-types/deploy-previews/
 
 ## 1. Runtime and build
 
-Use Node.js 22.18 or newer and npm 10.9 or newer. Run `npm install`, `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build` before release.
+The repository includes a `.node-version` file pinned to Node.js 22.18.0. Netlify reads this file to select the build runtime.
 
-Commit `package-lock.json` before relying on repeatable CI/hosting installs; once it exists, use `npm ci`.
+Keep these defaults:
+- Framework: Next.js (auto-detected)
+- Base directory: repository root
+- Build command: `npm run build`
+- Publish directory: leave the framework default unchanged
 
-Vercel should detect the Next.js framework automatically. Keep the project root at `/`, use the default Next.js build command (`npm run build`), and leave the output directory on its framework default.
+The repository currently does not commit `package-lock.json`, so Netlify will use `npm install`. Add a reviewed lockfile before treating installs as fully reproducible.
 
-## 2. Important: first Vercel deployment
+## 2. Safe preview workflow
 
-Vercel documents that the first deployment of a new project is always a **Production** deployment, even when the first deploy is initiated from a non-production branch. Do not treat the first import as a harmless Preview deployment.
+The repository's `main` branch currently contains only the initial README. The completed application lives on `feature/ilya-work-3d-site`.
 
-For this repository, keep `main` as the intended Production Branch. After the project has been initialized, pushes to `feature/ilya-work-3d-site` should create Preview deployments, while changes merged into `main` create Production deployments. Do not merge this branch until the site has been reviewed and the owner approves release.
+1. Have an eligible account owner (a parent/guardian can manage the hosting account) connect the GitHub repository to Netlify.
+2. Keep `main` as the Production Branch; do not publish the feature branch as Production just to obtain a preview URL.
+3. Create or use the draft pull request from `feature/ilya-work-3d-site` into `main`.
+4. Netlify should build a Deploy Preview for that pull request. The base branch must be the production branch or a branch with branch deploys enabled.
+5. Review the Deploy Preview URL before any merge. Netlify adds a `noindex` header to Deploy Previews.
 
-## 3. Configure Supabase
+Do not merge the pull request until the preview has been reviewed and the project owner approves release. A merge into `main` triggers the Production deployment.
 
-1. Create a Supabase project with a parent/guardian helping manage the account.
-2. Copy the Project URL and publishable key into Vercel Project Settings → Environment Variables.
-3. Apply `supabase/migrations/202612290001_create_enquiries.sql` in the Supabase SQL editor.
-4. Confirm that the `anon` role can insert rows but cannot select, update or delete rows in `public.enquiries`.
+## 3. Supabase setup
 
-Required server-only variables: `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Choose the Preview environment for the feature branch and Production for the eventual production release. Never put credentials in Git, screenshots, or chat. Do not use a service-role key in this application.
+The site pages can render without Supabase credentials. Until the database is connected, the contact form returns a controlled `503` response.
+
+An eligible account owner should:
+1. Create a Supabase project.
+2. Apply `supabase/migrations/202612290001_create_enquiries.sql` in the Supabase SQL editor.
+3. Confirm the `anon` role can insert but cannot select, update or delete rows in `public.enquiries`.
+4. Add these server-only variables in Netlify Project configuration → Environment variables:
+   - `SUPABASE_URL`
+   - `SUPABASE_PUBLISHABLE_KEY`
+5. Add the variables to both Deploy Preview and Production scopes, then redeploy.
+
+Never put credentials in Git, screenshots or chat. Do not use a service-role key in this application.
 
 ## 4. Preview verification
 
-After Vercel and Supabase are configured, push a commit to `feature/ilya-work-3d-site` and open its Preview deployment URL. Test all pages at desktop and mobile widths, submit one clearly identifiable test enquiry, confirm the row appears in Supabase, verify that public reads remain denied, and check Vercel function logs for unexpected errors.
+After deployment and Supabase configuration:
+1. Open the Deploy Preview URL.
+2. Test every page at desktop and mobile widths.
+3. Submit a clearly identifiable test enquiry.
+4. Confirm the row appears in Supabase.
+5. Verify public reads remain denied and cross-origin requests are rejected.
+6. Check Netlify function logs for unexpected errors.
 
-The contact endpoint validates input with Zod, bounds request size, validates same-origin requests, uses a honeypot field and applies a best-effort in-memory per-instance rate limit. The in-memory limiter is not shared across serverless instances. Before a high-traffic public launch, add a shared rate-limit or edge/WAF control.
+The contact endpoint validates input with Zod, bounds request size, validates same-origin requests, uses a honeypot field and applies a best-effort in-memory per-instance rate limit. The in-memory limiter is not shared across serverless instances. Before a high-traffic launch, add a shared rate-limit or edge/WAF control.
 
-## 5. Production release
+## 5. Vercel alternative
 
-Only after Preview verification and owner approval: create/review a pull request from `feature/ilya-work-3d-site` into `main`, confirm GitHub Actions is green, merge the reviewed pull request, and verify the Production deployment and HTTPS domain in Vercel.
+Vercel's Hobby plan is restricted to personal, non-commercial use. Because this website promotes a studio and its services, do not use Hobby for the commercial launch. Vercel Pro is currently listed at $20/month, plus applicable taxes and any additional usage; an eligible adult account owner would need to approve and manage any paid plan.
 
-No Vercel project or Supabase project is provisioned by this repository. Add account credentials and secrets only in the provider dashboards.
+Vercel also requires account holders to be at least 16 years old. Account access must not be shared. See https://vercel.com/legal/terms and https://vercel.com/pricing.
+
+## 6. Production release
+
+After the preview and form tests pass, and after the owner approves the release:
+1. Confirm GitHub Actions is green.
+2. Merge the reviewed pull request into `main`.
+3. Verify the Production deployment.
+4. Add a custom domain only after the default HTTPS URL works and the owner approves any domain purchase.
+
+No hosting project or Supabase project is provisioned by this repository. Secrets must be entered only in the provider dashboards by the eligible account owner.
