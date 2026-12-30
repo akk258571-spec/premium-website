@@ -65,7 +65,7 @@ After deployment and Supabase configuration:
 5. Verify public reads remain denied and cross-origin requests are rejected.
 6. Check Netlify function logs for unexpected errors.
 
-The contact endpoint validates input with Zod, bounds request size, validates same-origin requests, uses a honeypot field and applies a best-effort in-memory per-instance rate limit. The in-memory limiter is not shared across serverless instances. Before a high-traffic launch, add a shared rate-limit or edge/WAF control.
+The contact endpoint validates input with Zod, bounds request size, validates same-origin requests, uses a honeypot field and applies a best-effort in-memory per-instance rate limit. On Netlify, the limiter keys requests only from the platform-provided `x-nf-client-connection-ip` header; it does not trust client-supplied `x-forwarded-for`. When that platform header is absent (for example, local development), requests share an `unknown` bucket. The in-memory limiter is not shared across serverless instances. Before a high-traffic launch, add a shared rate-limit or edge/WAF control.
 
 ## 5. Vercel alternative
 

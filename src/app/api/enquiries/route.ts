@@ -1,6 +1,7 @@
 import { enquirySchema } from "@/lib/validations/enquiry";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { hasValidOrigin } from "@/lib/security/origin";
+import { getTrustedClientIp } from "@/lib/security/client-ip";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -13,13 +14,6 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
     status,
     headers: { "Cache-Control": "no-store" },
   });
-}
-
-
-function clientIdentifier(request: Request): string {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const candidate = forwardedFor?.split(",")[0]?.trim();
-  return candidate && candidate.length <= 100 ? candidate : "unknown";
 }
 
 export async function POST(request: Request) {
@@ -66,7 +60,7 @@ export async function POST(request: Request) {
     return jsonResponse({ success: true }, 201);
   }
 
-  if (!allowSubmission(clientIdentifier(request))) {
+  if (!allowSubmission(getTrustedClientIp(request.headers))) {
     return jsonResponse({ error: "Слишком много попыток. Попробуйте позже." }, 429);
   }
 
