@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { HeroVisual } from "./hero-visual";
@@ -9,13 +11,14 @@ export function HeroSection() {
         <div className="hero-copy">
           <p className="eyebrow">Independent digital studio</p>
           <h1 id="hero-title">
-            MAKE IT
+            LET’S MAKE
             <br />
-            <span>MATTER.</span>
+            <span>IT MATTER.</span>
           </h1>
           <p className="hero-description">
-            Создаём цифровые продукты, которые соединяют сильную идею,
-            продуманный дизайн и надёжную инженерию.
+            Создаём сайты, Telegram-ботов и Python-решения, которыми удобно
+            пользоваться. Сильная идея, выразительный дизайн и надёжный код —
+            в одном продукте.
           </p>
           <div className="hero-actions">
             <Link className="button button-primary" href="/contact">
@@ -32,9 +35,15 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="hero-visual-wrap" aria-label="Абстрактная 3D-композиция">
+        <div className="hero-visual-wrap" aria-label="Анимированная металлическая цепь">
           <HeroVisual />
           <div className="hero-visual-index" aria-hidden="true">01 / 03</div>
+        </div>
+
+        <div className="hero-specimen" aria-hidden="true">
+          <div className="hero-specimen-art">✳</div>
+          <div className="hero-specimen-name">ILYA WORK</div>
+          <div className="hero-specimen-caption">DIGITAL STUDIO / 2026</div>
         </div>
       </div>
       <div className="shell hero-bottom">
