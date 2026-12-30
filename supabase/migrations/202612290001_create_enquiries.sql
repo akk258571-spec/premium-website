@@ -9,7 +9,7 @@ create table if not exists public.enquiries (
 
 alter table public.enquiries enable row level security;
 
-revoke all on table public.enquiries from anon, authenticated;
+revoke all on table public.enquiries from public, anon, authenticated;
 grant insert on table public.enquiries to anon, authenticated;
 
 drop policy if exists "Allow enquiry submissions" on public.enquiries;

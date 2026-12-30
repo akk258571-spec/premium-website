@@ -1,5 +1,6 @@
 import { enquirySchema } from "@/lib/validations/enquiry";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { hasValidOrigin } from "@/lib/security/origin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -14,18 +15,6 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
   });
 }
 
-function hasValidOrigin(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-
-  if (!origin || !host) return true;
-
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
-}
 
 function clientIdentifier(request: Request): string {
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -43,7 +32,7 @@ export async function POST(request: Request) {
     return jsonResponse({ error: "Слишком большой запрос." }, 413);
   }
 
-  if (!hasValidOrigin(request)) {
+  if (!hasValidOrigin(request.headers)) {
     return jsonResponse({ error: "Источник запроса не прошёл проверку." }, 403);
   }
 
