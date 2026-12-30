@@ -1,8 +1,13 @@
 "use client";
 
-import { Component, useEffect, useState } from "react";
-import type { ErrorInfo, ReactNode } from "react";
+import { Component, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import dynamic from "next/dynamic";
+import {
+  getMotionPreferenceSnapshot,
+  getServerMotionPreferenceSnapshot,
+  subscribeToMotionPreference,
+} from "../../lib/motion-preference";
 import { HeroFallback } from "./hero-fallback";
 
 const HeroScene = dynamic(() => import("./hero-scene"), {
@@ -20,32 +25,19 @@ class WebGLErrorBoundary extends Component<
     return { failed: true };
   }
 
-  componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // The static fallback keeps the hero usable when WebGL initialization fails.
-  }
-
   render() {
     return this.state.failed ? this.props.fallback : this.props.children;
   }
 }
 
 export function HeroVisual() {
-  const [webglAvailable, setWebglAvailable] = useState(false);
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeToMotionPreference,
+    getMotionPreferenceSnapshot,
+    getServerMotionPreferenceSnapshot,
+  );
 
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const canvas = document.createElement("canvas");
-    const context =
-      canvas.getContext("webgl2", { powerPreference: "low-power" }) ??
-      canvas.getContext("webgl", { powerPreference: "low-power" });
-
-    if (!context) return;
-    context.getExtension("WEBGL_lose_context")?.loseContext();
-    setWebglAvailable(true);
-  }, []);
-
-  if (!webglAvailable) return <HeroFallback />;
+  if (prefersReducedMotion) return <HeroFallback />;
 
   return (
     <WebGLErrorBoundary fallback={<HeroFallback />}>
