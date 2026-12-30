@@ -23,7 +23,7 @@ Build a distinctive, production-ready website for ILYA WORK, presenting digital 
 
 ## Approved approach
 
-Use Next.js App Router with TypeScript. Build the 3D scene with Three.js through React Three Fiber and Drei; use GSAP for controlled transitions and scroll-linked motion, with Lenis for smooth scrolling where it does not interfere with native accessibility or reduced-motion preferences. Use Supabase for enquiry storage and server-side validation. Host on Vercel and use GitHub Actions for CI.
+Use Next.js App Router with TypeScript. Build the 3D scene with Three.js through React Three Fiber and Drei; use GSAP for controlled transitions and scroll-linked motion, with Lenis for smooth scrolling where it does not interfere with native accessibility or reduced-motion preferences. Use Supabase for enquiry storage and server-side validation. Host on Netlify and use GitHub Actions for CI.
 
 Alternatives considered:
 1. CSS/GSAP-only: lighter, but insufficient for the requested 3D visual direction.
@@ -57,4 +57,4 @@ Alternatives considered:
 
 ## Open implementation decisions
 
-The builder may choose current compatible stable package versions, exact component boundaries, typography, and 3D composition details. Real contact details, portfolio case studies, and production Supabase/Vercel secrets must be supplied/configured before public launch.
+The builder may choose current compatible stable package versions, exact component boundaries, typography, and 3D composition details. Real contact details, portfolio case studies, and production Supabase/Netlify configuration must be completed before public launch.

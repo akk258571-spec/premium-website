@@ -38,4 +38,4 @@ npm run build
 
 The Projects page distinguishes the studio's in-progress work from concept/demo cards. It does not claim unverified client outcomes, testimonials or metrics.
 
-See [deployment.md](docs/deployment.md) for Supabase and Vercel setup.
+See [deployment.md](docs/deployment.md) for Netlify deployment and Supabase setup, including the Vercel alternative.

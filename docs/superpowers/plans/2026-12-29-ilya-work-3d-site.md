@@ -6,7 +6,7 @@
 
 **Architecture:** Next.js App Router provides routes and server components. Client components are limited to interactive navigation, animation, and the React Three Fiber scene. A server-side route handler validates enquiry submissions and writes them to Supabase under least-privilege policies.
 
-**Tech Stack:** Next.js, React, TypeScript, Three.js, @react-three/fiber, @react-three/drei, GSAP, Lenis, lucide-react, Zod, @supabase/ssr, Supabase JS, GitHub Actions, Vercel.
+**Tech Stack:** Next.js, React, TypeScript, Three.js, @react-three/fiber, @react-three/drei, GSAP, Lenis, lucide-react, Zod, @supabase/ssr, Supabase JS, GitHub Actions, Netlify.
 
 **Spec:** `docs/superpowers/specs/2026-12-29-ilya-work-3d-site-design.md`
 
@@ -126,8 +126,8 @@
 - Modify: `README.md`, `.github/workflows/ci.yml`
 - Create: `docs/deployment.md`
 
-- [ ] **Step 1:** Document local setup, required environment variables, Supabase migration, and Vercel configuration.
+- [ ] **Step 1:** Document local setup, required environment variables, Supabase migration, and Netlify configuration.
 - [ ] **Step 2:** Run lint, typecheck, tests, and production build from a clean install.
 - [ ] **Step 3:** Check responsive behavior, keyboard navigation, reduced motion, WebGL fallback, form validation, and route metadata.
-- [ ] **Step 4:** Configure Vercel project and environment variables only when the owner supplies/authorizes the account connection.
+- [ ] **Step 4:** Configure the Netlify project and environment variables only when the eligible account owner connects the repository.
 - [ ] **Step 5:** Open a pull request from `feature/ilya-work-3d-site` to `main`; do not merge without review.
