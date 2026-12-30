@@ -13,7 +13,7 @@ Premium studio website for web development, Telegram bots and Python solutions.
 
 ## Local development
 
-Requirements: Node.js 22.16+ and npm 10.9+.
+Requirements: Node.js 22.18+ and npm 10.9+.
 
 ```bash
 npm install
@@ -28,9 +28,9 @@ The public pages render without Supabase credentials. To store contact requests,
 ## Quality checks
 
 ```bash
+npm test
 npm run lint
 npm run typecheck
-npm test
 npm run build
 ```
 

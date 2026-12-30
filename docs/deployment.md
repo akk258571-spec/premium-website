@@ -2,13 +2,13 @@
 
 ## 1. Install and verify
 
-Use Node.js 22.16 or newer and npm 10.9 or newer.
+Use Node.js 22.18 or newer and npm 10.9 or newer.
 
 ```bash
 npm install
+npm test
 npm run lint
 npm run typecheck
-npm test
 npm run build
 ```
 
