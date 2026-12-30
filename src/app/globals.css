@@ -422,3 +422,25 @@ p { line-height: 1.7; }
   .hero-tags { gap: 8px 12px; font-size: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-canvas { display: none !important; } }
+
+
+/* Homepage portfolio rhythm */
+.home-services {
+  background:
+    radial-gradient(ellipse at 92% 22%, rgba(255, 41, 69, .12), transparent 34%),
+    #11080e;
+}
+.home-services .section-heading h2 span,
+.home-work .section-heading h2 span { color: var(--cyan); }
+.home-services .section-heading p,
+.home-work .section-heading p { max-width: 420px; }
+.home-services .service-card { min-height: 340px; }
+.home-services .service-card .text-link { margin-top: 22px; }
+.home-work { background: #090a0e; }
+.home-work .project-card { transition: transform .3s ease, border-color .3s ease; }
+.home-work .project-card:hover { transform: translateY(-5px); border-color: rgba(120, 239, 255, .48); }
+.home-work .project-art { min-height: 290px; }
+@media (max-width: 760px) {
+  .home-services .service-card { min-height: 285px; }
+  .home-work .project-art { min-height: 220px; }
+}

@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { HeroSection } from "@/components/hero/hero-section";
+import { ServiceCard } from "@/components/service-card";
+import { ProjectCard } from "@/components/project-card";
+import { services } from "@/content/services";
+import { projects } from "@/content/projects";
 
 const principles = [
   {
@@ -38,6 +42,38 @@ export default function HomePage() {
             <Link href="/about" className="text-link">
               Больше о студии <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section home-services">
+        <div className="shell">
+          <div className="section-heading" data-reveal>
+            <div>
+              <p className="eyebrow">WHAT WE DO</p>
+              <h2>От идеи<br /><span>к продукту.</span></h2>
+            </div>
+            <p>Сайты, Telegram-боты и Python-инструменты — выбираем технологию под задачу, а не наоборот.</p>
+          </div>
+          <div className="service-grid">
+            {services.map((service) => <ServiceCard key={service.id} service={service} />)}
+          </div>
+        </div>
+      </section>
+
+      <section className="section home-work">
+        <div className="shell">
+          <div className="section-heading" data-reveal>
+            <div>
+              <p className="eyebrow">SELECTED WORK</p>
+              <h2>Идеи в<br /><span>движении.</span></h2>
+            </div>
+            <Link href="/projects" className="text-link">
+              Все проекты <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="project-grid">
+            {projects.slice(0, 2).map((project) => <ProjectCard key={project.id} project={project} />)}
           </div>
         </div>
       </section>
